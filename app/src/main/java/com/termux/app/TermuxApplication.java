@@ -1,3 +1,4 @@
+
 package com.termux.app;
 
 import android.app.Application;
@@ -34,7 +35,7 @@ public class TermuxApplication extends Application {
 
         Logger.logDebug("Starting Application");
 
-        // Set TermuxBootstrap.TERMUX_APP_PACKAGE_MANAGER and TermuxBootstrap.TERMUX_APP_PACKAGE_VARIANT
+        // Set TermuxBootstrap.TERMUX_APP_PACKAGE_MANAGER and TERMUX_APP_PACKAGE_VARIANT
         TermuxBootstrap.setTermuxPackageManagerAndVariant(BuildConfig.TERMUX_PACKAGE_VARIANT);
 
         // Init app wide SharedProperties loaded from termux.properties
@@ -46,10 +47,10 @@ public class TermuxApplication extends Application {
         // Set NightMode.APP_NIGHT_MODE
         TermuxThemeUtils.setAppNightMode(properties.getNightMode());
 
-        // Check and create termux files directory. If failed to access it like in case of secondary
-        // user or external sd card installation, then don't run files directory related code
+        // Check and create termux files directory
         Error error = TermuxFileUtils.isTermuxFilesDirectoryAccessible(this, true, true);
         boolean isTermuxFilesDirectoryAccessible = error == null;
+
         if (isTermuxFilesDirectoryAccessible) {
             Logger.logInfo(LOG_TAG, "Termux files directory is accessible");
 
@@ -61,11 +62,12 @@ public class TermuxApplication extends Application {
 
             // Setup termux-am-socket server
             TermuxAmSocketServer.setupTermuxAmSocketServer(context);
+
         } else {
             Logger.logErrorExtended(LOG_TAG, "Termux files directory is not accessible\n" + error);
         }
 
-        // Init TermuxShellEnvironment constants and caches after everything has been setup including termux-am-socket server
+        // Init TermuxShellEnvironment constants and caches
         TermuxShellEnvironment.init(this);
 
         if (isTermuxFilesDirectoryAccessible) {
@@ -76,10 +78,10 @@ public class TermuxApplication extends Application {
     public static void setLogConfig(Context context) {
         Logger.setDefaultLogTag(TermuxConstants.TERMUX_APP_NAME);
 
-        // Load the log level from shared preferences and set it to the {@link Logger.CURRENT_LOG_LEVEL}
+        // Load the log level from shared preferences
         TermuxAppSharedPreferences preferences = TermuxAppSharedPreferences.build(context);
         if (preferences == null) return;
+
         preferences.setLogLevel(null, preferences.getLogLevel());
     }
-
 }
